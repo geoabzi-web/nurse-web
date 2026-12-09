@@ -77,7 +77,7 @@ function About() {
         <h2>{aboutContent.subtitle}</h2>
         <div className="about-buttons">
           <button onClick={() => navigate('/contact')}>Contact Now</button>
-          <a href="https://docs.google.com/forms/d/1xU2q8VmYtgmlWc7C89t4gOZ4odlqHvoF9Jvyf3eO974/viewform?pli=1&pli=1&edit_requested=true" target="_blank" rel="noopener noreferrer">
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLScZKlrwR_mc663xjFcziyPEuxry_Oipz-RmLqlhOM944dE6IA/viewform" target="_blank" rel="noopener noreferrer">
             <button>Request a Consultation</button>
           </a>
         </div>

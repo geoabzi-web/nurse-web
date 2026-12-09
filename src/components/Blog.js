@@ -73,7 +73,7 @@ function Blog() {
       {blogs.length > 0 && (
         <section className="resource-section" ref={blogSectionRef}>
           <div className="title-container">
-            <h2>Blog</h2>
+            <h1>Blog</h1>
           </div>
 
           <div className="resource-grid">
@@ -124,6 +124,9 @@ function Blog() {
 
       {blogs.length === 0 && (
         <div className="resource-section">
+          <div className="title-container">
+            <h1>Blog</h1>
+          </div>
           <p>No blog posts available at the moment.</p>
         </div>
       )}

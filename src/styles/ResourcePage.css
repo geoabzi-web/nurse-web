@@ -97,6 +97,7 @@
   }
 }
 
+.resource-section h1,
 .resource-section h2 {
   font-family: "proxima-nova", "Helvetica Neue", helvetica, arial, sans-serif;
   font-size: 2rem;
@@ -109,6 +110,7 @@
   width: 80%;
 }
 
+.resource-section h1::after,
 .resource-section h2::after {
   content: '';
   position: absolute;

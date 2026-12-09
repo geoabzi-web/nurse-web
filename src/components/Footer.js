@@ -36,15 +36,14 @@ function Footer() {
         <div className="footer-section footer-services">
           <h4>Our Services</h4>
           <ul>
-            <li><Link to="/services#end-of-life" onClick={scrollToTop}>Hope & Healing Program</Link></li>
-            <li><Link to="/services#health-prevention" onClick={scrollToTop}>Health Prevention</Link></li>
-            <li><Link to="/services#vitale-care" onClick={scrollToTop}>⁠Journey of Aging</Link></li>
-            <li><Link to="/services#vitale-care" onClick={scrollToTop}>RPM - Remote Patient Monitoring</Link></li>
-            <li><Link to="/services#dementia-care" onClick={scrollToTop}>Dementia Care</Link></li>
-            <li><Link to="/services#dementia-care" onClick={scrollToTop}>Medical Travel Nurse Coordination</Link></li>
-            <li><Link to="/services#dementia-care" onClick={scrollToTop}>End of Life Roadmapping</Link></li>
-            <li><Link to="/services#dementia-care" onClick={scrollToTop}>Nurse Coaching</Link></li>
-            
+            <li><Link to="/service/6b197fb1eaafc929b55daec8" onClick={scrollToTop}>Hope & Healing Program</Link></li>
+            <li><Link to="/service/6b197faeeaafc929b55daec6" onClick={scrollToTop}>Health Prevention</Link></li>
+            <li><Link to="/service/6b197faceaafc929b55daec4" onClick={scrollToTop}>Journey of Aging</Link></li>
+            <li><Link to="/service/6b197faaeaafc929b55daec2" onClick={scrollToTop}>RPM - Remote Patient Monitoring</Link></li>
+            <li><Link to="/service/6b197fa8eaafc929b55daec0" onClick={scrollToTop}>Dementia Care</Link></li>
+            <li><Link to="/service/6b197fa6eaafc929b55daebe" onClick={scrollToTop}>Medical Travel Nurse Coordination</Link></li>
+            <li><Link to="/service/6b197fa4eaafc929b55daebc" onClick={scrollToTop}>End of Life Roadmapping</Link></li>
+            <li><Link to="/service/6b197fa1eaafc929b55daeba" onClick={scrollToTop}>Nurse Coaching</Link></li>
           </ul>
         </div>
 

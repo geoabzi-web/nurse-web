@@ -39,7 +39,7 @@ function Header() {
             <Link to="/resources" onClick={scrollToTop}>Resource Page</Link>
             <Link to="/contact" onClick={scrollToTop}>Contact Us</Link>
             <a 
-              href="https://docs.google.com/forms/d/1xU2q8VmYtgmlWc7C89t4gOZ4odlqHvoF9Jvyf3eO974/viewform?pli=1&pli=1&edit_requested=true" 
+              href="https://docs.google.com/forms/d/e/1FAIpQLScZKlrwR_mc663xjFcziyPEuxry_Oipz-RmLqlhOM944dE6IA/viewform" 
               target="_blank" 
               rel="noopener noreferrer"
               className='schedule-call-btn'
@@ -68,7 +68,7 @@ function Header() {
           <Link to="/resources" onClick={closeSidebar}>Resource Page</Link>
           <Link to="/contact" onClick={closeSidebar}>Contact Us</Link>
           <a 
-            href="https://docs.google.com/forms/d/1xU2q8VmYtgmlWc7C89t4gOZ4odlqHvoF9Jvyf3eO974/viewform?pli=1&pli=1&edit_requested=true" 
+            href="https://docs.google.com/forms/d/e/1FAIpQLScZKlrwR_mc663xjFcziyPEuxry_Oipz-RmLqlhOM944dE6IA/viewform" 
             target="_blank" 
             rel="noopener noreferrer"
             onClick={closeSidebar}
