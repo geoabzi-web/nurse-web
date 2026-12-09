@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import "../styles/Home.css";
 import Footer from './Footer';
+import { API_BASE_URL, SITE_KEY } from '../config/api';
 
 
 const backgroundVideo = `${process.env.PUBLIC_URL}/video1.mov`;
@@ -62,7 +63,7 @@ function Home() {
   const fetchServices = async () => {
     try {
       setServicesLoading(true);
-      const response = await fetch('https://nurse-back.onrender.com/home-services');
+      const response = await fetch(`${API_BASE_URL}/home-services?site=${SITE_KEY}`);
       if (!response.ok) throw new Error('Failed to fetch services');
       const data = await response.json();
       setServices(data.services || []);
@@ -77,7 +78,7 @@ function Home() {
   const fetchTestimonials = async () => {
     try {
       setTestimonialsLoading(true);
-      const response = await fetch('https://nurse-back.onrender.com/testimonials');
+      const response = await fetch(`${API_BASE_URL}/testimonials?site=${SITE_KEY}`);
       if (!response.ok) throw new Error('Failed to fetch testimonials');
       const data = await response.json();
       setTestimonials(data.testimonials || []);
@@ -92,7 +93,7 @@ function Home() {
   const fetchHomeVideo = async () => {
     try {
       setVideoLoading(true);
-      const response = await fetch('https://nurse-back.onrender.com/home-video');
+      const response = await fetch(`${API_BASE_URL}/home-video?site=${SITE_KEY}`);
       if (!response.ok) throw new Error('Failed to fetch video');
       const data = await response.json();
       if (data.videos && data.videos.length > 0) {

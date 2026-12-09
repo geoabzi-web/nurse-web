@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import '../styles/BlogPost.css';
+import { API_BASE_URL, SITE_KEY } from '../config/api';
 
 function BlogPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const API_BASE_URL = "https://nurse-back.onrender.com";
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -14,7 +14,7 @@ function BlogPage() {
   useEffect(() => {
     const fetchBlog = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/blog/${id}`);
+        const response = await fetch(`${API_BASE_URL}/blog/${id}?site=${SITE_KEY}`);
         if (!response.ok) {
           throw new Error('Blog post not found');
         }

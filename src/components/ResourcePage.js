@@ -2,9 +2,9 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/ResourcePage.css";
 import Footer from "./Footer";
+import { API_BASE_URL, SITE_KEY } from "../config/api";
 
 function ResourcePage() {
-  const API_BASE_URL = "https://nurse-back.onrender.com";
   const navigate = useNavigate();
   const [pdfs, setPdfs] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
@@ -29,8 +29,8 @@ function ResourcePage() {
         setLoading(true);
 
         const [pdfRes, testimonialRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/pdf`),
-          fetch(`${API_BASE_URL}/testimonials`)
+          fetch(`${API_BASE_URL}/pdf?site=${SITE_KEY}`),
+          fetch(`${API_BASE_URL}/testimonials?site=${SITE_KEY}`)
         ]);
 
         if (!pdfRes.ok || !testimonialRes.ok) {
@@ -52,7 +52,7 @@ function ResourcePage() {
     };
 
     fetchResources();
-  }, [API_BASE_URL]);
+  }, []);
 
   // Toggle functions with scroll
   const togglePdfs = () => {

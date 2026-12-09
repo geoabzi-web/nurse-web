@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import '../styles/About.css'
 import Footer from './Footer';
 import Carousel from './Carousel';
+import { API_BASE_URL, SITE_KEY } from '../config/api';
 
 const ceoPic = `${process.env.PUBLIC_URL}/cheryl.webp`;
-const API_BASE_URL = "https://nurse-back.onrender.com";
 
 const aboutContent = {
   title: "About Us",
@@ -53,7 +53,7 @@ function About() {
   useEffect(() => {
     const fetchAboutVideo = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/about-video`);
+        const response = await fetch(`${API_BASE_URL}/about-video?site=${SITE_KEY}`);
         if (response.ok) {
           const data = await response.json();
           if (data.videos && data.videos.length > 0) {

@@ -1,7 +1,18 @@
 import React, { useState, useEffect, useCallback } from "react";
 import "../styles/Admin.css";
+import { API_BASE_URL, SITE_KEY, SITE_LABEL } from "../config/api";
+
+const TOKEN_STORAGE_KEY = `nurse_admin_token_${SITE_KEY}`;
 
 function Admin() {
+  // --- Auth State ---
+  const [adminToken, setAdminToken] = useState(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) || "");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   // --- State Variables ---
   const [files, setFiles] = useState([]);
   const [section, setSection] = useState("testimonials");
@@ -23,7 +34,77 @@ function Admin() {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingItemId, setEditingItemId] = useState(null);
 
-  const API_BASE_URL = "https://nurse-back.onrender.com";
+  const handleLogout = useCallback(() => {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    setAdminToken("");
+    setIsAuthenticated(false);
+    setPasswordInput("");
+    setAuthError("");
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const verifyStoredToken = async () => {
+      if (!adminToken) {
+        if (active) {
+          setIsAuthenticated(false);
+          setIsCheckingAuth(false);
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/verify`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${adminToken}` },
+        });
+        if (!active) return;
+        if (res.ok) {
+          setIsAuthenticated(true);
+        } else {
+          sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+          setAdminToken("");
+          setIsAuthenticated(false);
+        }
+      } catch (err) {
+        if (active) {
+          setIsAuthenticated(false);
+        }
+      } finally {
+        if (active) setIsCheckingAuth(false);
+      }
+    };
+    verifyStoredToken();
+    return () => { active = false; };
+  }, [adminToken]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!passwordInput.trim()) {
+      setAuthError("Please enter the admin password.");
+      return;
+    }
+    setIsLoggingIn(true);
+    setAuthError("");
+    try {
+      const candidate = passwordInput;
+      const res = await fetch(`${API_BASE_URL}/auth/verify`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${candidate}` },
+      });
+      if (res.ok) {
+        sessionStorage.setItem(TOKEN_STORAGE_KEY, candidate);
+        setAdminToken(candidate);
+        setIsAuthenticated(true);
+        setPasswordInput("");
+      } else {
+        setAuthError("Invalid admin password.");
+      }
+    } catch (err) {
+      setAuthError("Could not reach backend server. Please try again.");
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   // --- Handlers for Input Changes ---
   const handleFileChange = (e) => {
@@ -200,8 +281,8 @@ function Admin() {
 
       try {
         const endpoint = isEditMode 
-          ? `${API_BASE_URL}/address/${editingItemId}`
-          : `${API_BASE_URL}/address`;
+          ? `${API_BASE_URL}/address/${editingItemId}?site=${SITE_KEY}`
+          : `${API_BASE_URL}/address?site=${SITE_KEY}`;
         
         const method = isEditMode ? "PUT" : "POST";
         
@@ -209,9 +290,15 @@ function Admin() {
           method: method,
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${adminToken}`,
           },
-          body: JSON.stringify({ address: address.trim() }),
+          body: JSON.stringify({ site: SITE_KEY, address: address.trim() }),
         });
+        if (res.status === 401) {
+          handleLogout();
+          setAuthError("Session expired. Please sign in again.");
+          return;
+        }
         const data = await res.json();
 
         if (res.ok) {
@@ -303,6 +390,7 @@ function Admin() {
     setMessage(isEditMode ? "⏳ Updating..." : "⏳ Uploading...");
     
     const formData = new FormData();
+    formData.append("site", SITE_KEY);
     
     // Add files and data based on section
     if (section === "testimonials") {
@@ -358,15 +446,23 @@ function Admin() {
     // Make API Call
     try {
       const endpoint = isEditMode 
-        ? `${API_BASE_URL}/${section}/${editingItemId}`
-        : `${API_BASE_URL}/${section}/upload`;
+        ? `${API_BASE_URL}/${section}/${editingItemId}?site=${SITE_KEY}`
+        : `${API_BASE_URL}/${section}/upload?site=${SITE_KEY}`;
       
       const method = isEditMode ? "PUT" : "POST";
       
       const res = await fetch(endpoint, {
         method: method,
+        headers: {
+          "Authorization": `Bearer ${adminToken}`,
+        },
         body: formData,
       });
+      if (res.status === 401) {
+        handleLogout();
+        setAuthError("Session expired. Please sign in again.");
+        return;
+      }
       const data = await res.json();
 
       if (res.ok) {
@@ -388,7 +484,7 @@ function Admin() {
   // --- Fetching Items ---
   const loadItems = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/${section}`);
+      const res = await fetch(`${API_BASE_URL}/${section}?site=${SITE_KEY}`);
       if (!res.ok) {
         if (res.status === 404) {
           setItems([]);
@@ -414,7 +510,7 @@ function Admin() {
       
       for (const sec of sections) {
         try {
-          const res = await fetch(`${API_BASE_URL}/${sec}`);
+          const res = await fetch(`${API_BASE_URL}/${sec}?site=${SITE_KEY}`);
           if (res.ok) {
             const data = await res.json();
             const itemsArray = data.testimonials || data.videos || data.services || data.socialLinks || data.addresses || data.blogPosts || data.pdfs || [];
@@ -437,9 +533,17 @@ function Admin() {
     if (!window.confirm(`Are you sure you want to delete "${displayName}"?`)) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/${section}/${itemId}`, {
+      const res = await fetch(`${API_BASE_URL}/${section}/${itemId}?site=${SITE_KEY}`, {
         method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${adminToken}`,
+        },
       });
+      if (res.status === 401) {
+        handleLogout();
+        setAuthError("Session expired. Please sign in again.");
+        return;
+      }
       const data = await res.json();
 
       if (res.ok) {
@@ -457,12 +561,16 @@ function Admin() {
 
   // --- Effect Hooks ---
   useEffect(() => {
-    loadItems();
-  }, [loadItems]);
+    if (isAuthenticated) {
+      loadItems();
+    }
+  }, [isAuthenticated, loadItems]);
 
   useEffect(() => {
-    loadStats();
-  }, [loadStats]);
+    if (isAuthenticated) {
+      loadStats();
+    }
+  }, [isAuthenticated, loadStats]);
 
   const fieldInfo = getFieldInfo();
 
@@ -479,9 +587,72 @@ function Admin() {
   };
 
   // --- JSX Rendering ---
+  if (isCheckingAuth) {
+    return (
+      <div className="admin-container">
+        <h2 className="admin-title">🏥 Nurse Today - Admin Panel</h2>
+        <p style={{ textAlign: 'center', marginTop: '24px' }}>Verifying session...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="admin-container">
+        <h2 className="admin-title">🏥 Nurse Today - Admin Login</h2>
+        <p style={{ textAlign: 'center', color: '#555', marginBottom: '20px' }}>
+          Active site: <strong>{SITE_LABEL}</strong>
+        </p>
+        <form onSubmit={handleLogin} className="upload-form" style={{ maxWidth: '420px', margin: '0 auto' }}>
+          <div className="form-group">
+            <label className="form-label">Admin Password:</label>
+            <input
+              type="password"
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              disabled={isLoggingIn}
+              className="form-input"
+              placeholder="Enter admin password"
+              autoFocus
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={isLoggingIn}
+            className={`upload-button ${isLoggingIn ? 'disabled' : ''}`}
+          >
+            {isLoggingIn ? 'Signing in...' : '🔐 Sign In'}
+          </button>
+          {authError && <p className="message error">{authError}</p>}
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="admin-container">
-      <h2 className="admin-title">🏥 Nurse Today - Admin Panel</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+        <h2 className="admin-title" style={{ margin: 0 }}>🏥 Nurse Today - Admin Panel</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <span style={{ fontSize: '14px', color: '#49796B', fontWeight: 600 }}>
+            Site: {SITE_LABEL}
+          </span>
+          <button
+            onClick={handleLogout}
+            style={{
+              padding: '8px 14px',
+              background: '#dc3545',
+              color: 'white',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '14px',
+            }}
+          >
+            Logout
+          </button>
+        </div>
+      </div>
       
       {/* Stats Display */}
       <div className="stats-section">

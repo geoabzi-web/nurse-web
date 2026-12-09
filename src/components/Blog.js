@@ -2,9 +2,9 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/ResourcePage.css"; // Using the same CSS
 import Footer from "./Footer";
+import { API_BASE_URL, SITE_KEY } from "../config/api";
 
 function Blog() {
-  const API_BASE_URL = "https://nurse-back.onrender.com";
   const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +18,7 @@ function Blog() {
     const fetchBlogs = async () => {
       try {
         setLoading(true);
-        const blogRes = await fetch(`${API_BASE_URL}/blog`);
+        const blogRes = await fetch(`${API_BASE_URL}/blog?site=${SITE_KEY}`);
         
         if (!blogRes.ok) {
           throw new Error("Failed to load blog posts.");
@@ -36,7 +36,7 @@ function Blog() {
     };
 
     fetchBlogs();
-  }, [API_BASE_URL]);
+  }, []);
 
   const handleBlogClick = (blogId) => {
     navigate(`/blog/${blogId}`);

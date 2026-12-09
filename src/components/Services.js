@@ -2,19 +2,19 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Services.css";
 import Footer from "./Footer";
+import { API_BASE_URL, SITE_KEY } from "../config/api";
 
 function Services() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
-  const API_BASE_URL = "https://nurse-back.onrender.com";
 
   useEffect(() => {
     const fetchServices = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_BASE_URL}/services`);
+        const res = await fetch(`${API_BASE_URL}/services?site=${SITE_KEY}`);
         if (!res.ok) {
           throw new Error(`HTTP error! Status: ${res.status}`);
         }
