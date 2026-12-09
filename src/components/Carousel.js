@@ -13,7 +13,6 @@ const car9 = `${process.env.PUBLIC_URL}/c6.jpeg`;
 const car10 = `${process.env.PUBLIC_URL}/c7.jpeg`;
 const car11 = `${process.env.PUBLIC_URL}/c8.jpeg`;
 const car12 = `${process.env.PUBLIC_URL}/c9.jpeg`;
-const car13 = `${process.env.PUBLIC_URL}/c10.jpeg`;
 
 
 function Carousel() {
@@ -35,7 +34,6 @@ function Carousel() {
     { src: car10, alt: 'Medication management' },
     { src: car11, alt: 'Physical therapy assistance' },
     { src: car12, alt: 'Chronic disease management' },
-    { src: car13, alt: 'Telehealth services' },
   ];
 
   const nextSlide = () => {
